@@ -105,7 +105,7 @@ Finding each other (multiplayer): the other players are on both maps, with their
 
 Talking to those close by (multiplayer): ~ opens a line to type in, Enter says it, Esc or ~ closes it. Players within 30 metres see it on the left of the screen as `[Name] text`; it fades after a while, and ~ shows it again. It is not saved.
 
-Chat (multiplayer): the up arrow brings up the phone with the chat. There is a group for everybody, "CPU team (all members)", and a private chat with everyone who has been in the city, online or offline. A new message shows as a notification, and the up arrow opens it. Enter sends, Esc puts the phone away. Messages to somebody who is offline wait for them. The messages are kept unencrypted in `online/data/chat.json`, so whoever runs the server could read them, private ones too.
+Chat (multiplayer): the up arrow brings up the phone with the chat. There is a group for everybody, "Group Chat (all members)", and a private chat with everyone who has been in the city, online or offline. A new message shows as a notification, and the up arrow opens it. Enter sends, Esc puts the phone away. Messages to somebody who is offline wait for them. The messages are kept unencrypted in `online/data/chat.json`, so whoever runs the server could read them, private ones too.
 
 Giving other players a lift (multiplayer): stop near them and press E. Everybody close by gets the offer. They press E to get in, or X to say no, and are shown to a seat of their own. E again takes the offer back.
 

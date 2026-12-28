@@ -1,7 +1,7 @@
 // Chat on the phone, only when playing together: one group for everybody and one chat with every other player who has been in the city.
 // The server passes the messages on and keeps them (online/chat.mjs).
 import { h } from '../ui/ui.js';
-export const GROUP = 'CPU team (all members)';
+export const GROUP = 'Group Chat (all members)';
 const LONG = 300, ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5.300 4.300A.8.8 0 0 1 5.400 20.700V17H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm2 5v2h10V8Zm0 4v2h7v-2Z"/></svg>', COLS = ['#7a3fb0', '#b8425a', '#2d5f9e', '#8a5a34', '#2f7d4d', '#5f6b10', '#b4490f', '#33475c', '#b0208a', '#4b4fd0'];
 // a player's colour: here, on the maps and in what is said nearby
 export const colour = id => COLS[id % COLS.length];
