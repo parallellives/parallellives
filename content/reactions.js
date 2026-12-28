@@ -1,0 +1,56 @@
+// What people say when something happens to them: short remarks without a conversation. They are spoken aloud (src/voice.js) and stand over the person's head.
+// any: everybody says these; mild: only those who never swear; hot: only those with a temper. Who is which goes with their voice (tools/voices/miami.mjs).
+// The only strong word here is the F-word: no insults to groups of people, nothing sexual. It is always on.
+// p: how much it matters (a remark that matters more cuts off one that matters less); loud: 0 quiet, 1 as in a conversation, 2 raised, 3 shouted; rest: seconds until the same person says something of this kind again;
+// one: seconds until anybody else does; how: how it is spoken, for the generator.
+// After changing a line, make the voices again (tools/voices/README.md). Until then somebody without a recording of it says another line of the same kind.
+export const REACT = {
+  bump: { p: 2, loud: 1, rest: 4, one: .3, how: 'annoyed, caught off guard', any: ['Hey, watch it.', 'Whoa, careful.', 'Excuse you!', 'Look where you’re going.'], mild: ['Oh! Sorry.', 'Whoops. My fault.', 'Excuse me!', 'Careful, please.'], hot: ['Watch where you’re fucking going!', 'What the fuck?', 'Are you fucking blind?', 'Fuck’s sake, move!'] },
+  near: { p: 4, loud: 3, rest: 3, one: .25, how: 'shouting, startled and angry', any: ['Whoa!', 'Hey! Slow down!', 'Watch the road!', 'You almost hit me!', 'Are you crazy?'], mild: ['Oh my goodness!', 'Careful! People are walking here!', 'Slow down, please!'], hot: ['What the fuck!', 'Learn to fucking drive!', 'Holy fuck!', 'Fuck! You nearly killed me!', 'Are you out of your fucking mind?'] },
+  honk: { p: 2, loud: 2, rest: 6, one: 1.2, how: 'irritated, raising their voice', any: ['All right, all right!', 'I’m walking here!', 'Yes, I heard you!', 'What do you want?'], mild: ['Sorry! Sorry.', 'There’s no need for that!'], hot: ['Honk again and see what happens. Fuck.', 'Yeah, fuck you too!', 'Where the fuck do you want me to go?'] },
+  brake: { p: 2, loud: 2, rest: 5, one: .8, how: 'shouting out of a car window, annoyed', any: ['Hey! Watch the road!', 'Whoa, whoa!', 'Get out of the street!', 'Come on, move it!'], mild: ['Steady!', 'Careful, please!'], hot: ['Get out of the fucking road!', 'Are you trying to fucking die?', 'Fucking move!'] },
+  crashed: { p: 4, loud: 3, rest: 4, one: .4, how: 'shouting, shocked and furious', any: ['My car!', 'What are you doing?', 'Look what you did!', 'You’re paying for that!'], mild: ['Oh no. Oh no, no, no.', 'I only just got it washed!'], hot: ['My fucking car!', 'Where the fuck did you learn to drive?', 'Brakes! Use your fucking brakes!'] },
+  stolen: { p: 5, loud: 3, rest: 2, one: 0, how: 'shouting, outraged', any: ['Hey! That’s my car!', 'Are you serious?', 'Somebody stop them!', 'I’m calling the police!'], mild: ['I have shopping in there!', 'You can’t just… Oh. You did.', 'Please, I just paid it off!'], hot: ['Get the fuck out of my car!', 'Give me back my fucking car!', 'Are you fucking kidding me?', 'Oh, fuck you! That’s mine!'] },
+  knocked: { p: 4, loud: 2, rest: 3, one: 0, how: 'in pain, dazed and angry', any: ['Ow. I’m fine. I’m fine!', 'What is wrong with you?', 'You need glasses!', 'Did somebody see that?'], mild: ['I felt that in my shoes.', 'My coffee…', 'I think I need to sit down.'], hot: ['You hit me! You fucking hit me!', 'What the fuck is wrong with you?', 'Ow, fuck. My leg.'] },
+  gun: { p: 5, loud: 2, rest: 3, one: .2, how: 'terrified, pleading, voice trembling', any: ['Please don’t!', 'Don’t shoot!', 'Take what you want!', 'I don’t want any trouble!', 'Okay, okay! Easy.'], mild: ['Please, I have a family.', 'My hands are up. See? They’re up.'], hot: ['Oh fuck, oh fuck. Don’t shoot.', 'Put the fucking gun down, okay?', 'Fuck. Okay. Okay. Take my wallet.'] },
+  hit: { p: 5, loud: 3, rest: 2.5, one: .2, how: 'shouting, angry and in pain', any: ['Hey! What was that for?', 'Get off me!', 'Stop it!', 'Are you mad?'], mild: ['Please, stop!', 'Somebody help me!', 'What did I do to you?'], hot: ['What the fuck was that for?', 'Get the fuck off me!', 'Don’t you fucking touch me!', 'Fuck off!'] },
+  brave: { p: 5, loud: 2, rest: 6, one: 0, how: 'angry, threatening, squaring up for a fight', any: ['Right. That’s it.', 'Come on, then!', 'You picked the wrong person.', 'You want a fight? Fine.'], mild: ['I’m warning you!', 'I used to box, you know.'], hot: ['Oh, now you’ve fucking done it.', 'Come on, then! Let’s fucking go!', 'Big fucking mistake.'] },
+  taunt: { p: 3, loud: 2, rest: 4, one: .5, how: 'mocking, out of breath, in the middle of a fight', any: ['Is that all?', 'Come on!', 'Missed!', 'My turn.', 'Too slow!'], mild: [], hot: ['That’s all you’ve got? Fuck.', 'You fucking missed!'] },
+  quit: { p: 5, loud: 2, rest: 5, one: 0, how: 'exhausted, giving up, begging', any: ['Enough! Enough!', 'Alright, alright! You win.', 'Stop, please…', 'I’m done. I’m done!'], mild: ['Please, no more.'], hot: ['Okay! Fuck! You win!', 'Fuck, that’s enough!'] },
+  up: { p: 4, loud: 1, rest: 4, one: 0, how: 'groaning, getting up slowly, in pain', any: ['Ugh… my back.', 'I’m calling somebody.', 'You’ll pay for that.'], mild: ['Oh, that hurts.'], hot: ['Ow, fuck… my ribs.', 'You’re going to fucking regret that.'] },
+  badly: { p: 4, loud: 1, rest: 7, one: .5, how: 'badly hurt, weak, frightened', any: ['Somebody help me…', 'I need a doctor.', 'I can’t… I can’t walk right.'], mild: ['Please… call an ambulance.'], hot: ['Fuck, I’m bleeding.', 'Oh, fuck, that’s a lot of blood.'] },
+  panic: { p: 3, loud: 3, rest: 4, one: .35, how: 'screaming in panic, running away', any: ['Run! Run!', 'Get down!', 'Call the police!', 'Oh my God!', 'Help! Somebody help!', 'Go, go, go!'], mild: ['Everybody, get inside!'], hot: ['Holy fuck, run!', 'What the fuck is happening?', 'Oh fuck, oh fuck, oh fuck!', 'Get the fuck out of here!'] },
+  witness: { p: 3, loud: 2, rest: 8, one: .7, how: 'shocked, shouting from a few steps away', any: ['Hey! Break it up!', 'Somebody stop them!', 'Leave them alone!', 'I’m calling the police!', 'Did you see that?'], mild: ['Oh dear. Oh, that’s not right.', 'Stop it, both of you!'], hot: ['What the fuck are you doing?', 'Are you fucking insane?'] },
+  // without words over the head: a cry the moment it hurts, and the last one
+  ow: { p: 5, loud: 3, rest: .9, one: .1, mute: 1, how: 'a sudden cry of pain', any: ['Ow!', 'Ouch!', 'Ow, ow!'], mild: ['Oh!'], hot: ['Fuck!', 'Ah, fuck!'] },
+  die: { p: 9, loud: 1, rest: 0, one: 0, mute: 1, how: 'dying, last breath, very weak', any: ['No… no…', 'Help me…', 'Oh, God…'], mild: [], hot: ['Oh, fuck…'] },
+  // people standing about together, or on the phone; only heard close by
+  chatter: { p: 0, loud: 0, rest: 9, one: 2.5, mute: 1, how: 'chatting casually with a friend', any: ['So I said, if it’s broken, it’s broken.', 'And he never called back.', 'Wait, wait, start again.', 'No way. She didn’t.', 'That’s what I’m saying!', 'Honestly? I’d do it again.', 'The rent went up again.', 'You should have seen his face.', 'I’m not even mad. I’m impressed.', 'It’s the humidity, I swear.', 'We should go to the beach.', 'I had the weirdest dream about a pelican.', 'Don’t look now, but that’s my dentist.', 'I can’t believe you’ve never been.', 'Anyway, how’s your mother?', 'And then the whole thing fell over.'], mild: ['Oh, that is sweet of you.', 'Well, bless him, he tried.'], hot: ['No fucking way.', 'I’m so fucking tired.', 'That place is so fucking expensive.', 'It was fucking brilliant, actually.'] },
+  phone: { p: 0, loud: 0, rest: 11, one: 3, mute: 1, how: 'talking on the phone', any: ['I’m five minutes away. Okay, ten.', 'Yeah. Yeah. No. Yeah.', 'Can you hear me? I can hear you.', 'I’ll call you back. Somebody’s staring at me.', 'Did you feed the cat?', 'No, the other left.', 'I’m outside. No, outside outside.'], mild: ['I love you too. Bye. Bye. Bye.'], hot: ['I’ve been on fucking hold for an hour.', 'He said what? Oh, fuck off.'] },
+};
+// Your own character. temper: these are for everybody, so a swear word now and then
+export const SELF = {
+  ow: { p: 5, loud: 3, rest: 1.1, how: 'a sudden cry of pain', any: ['Ow!', 'Hey!', 'Ouch!', 'Fuck!', 'Ah, fuck!'] },
+  down: { p: 6, loud: 2, rest: 3, how: 'groaning, lying on the ground', any: ['Ugh… okay. Ow.', 'Fuck, my back.', 'That hurt.', 'Okay. I’m okay.'] },
+  fall: { p: 5, loud: 2, rest: 2, how: 'landing hard, in pain', any: ['Ow, my ankle.', 'Fuck, that was high.', 'That was further than it looked.'] },
+  crash: { p: 5, loud: 3, rest: 3, how: 'shouting, startled in a car crash', any: ['Whoa!', 'Fuck!', 'Oh, come on!', 'Who put that there?', 'Holy fuck!', 'That’s going to cost me.'] },
+  thrown: { p: 6, loud: 3, rest: 2, how: 'screaming while being thrown through the air', any: ['Whoa, whoa, whoa!', 'Oh, fuck!', 'No, no, no!'] },
+  low: { p: 4, loud: 1, rest: 25, how: 'badly hurt, breathing heavily', any: ['I need to get out of here.', 'Fuck, I’m bleeding.', 'I can’t take much more of this.'] },
+  die: { p: 9, loud: 1, rest: 0, how: 'dying, last breath, very weak', any: ['Oh, fuck…', 'No… not like this…', 'Oh, no…'] },
+};
+// Short lines that go with something you do or that go on around you. Each person says the ones their voice has been recorded with.
+export const PASS = {
+  hello: ['Hello!', 'Hi!', 'Hiya.', 'Oh! Hello.'],
+  door: ['Yes? Oh. I thought you were the parcel.', 'Hello! Come in, mind the shoes.', 'If it’s about the noise, it’s upstairs.', 'You’re not my sister. Never mind, come in.', 'Hi. Door’s open now, may as well come through.'],
+  busker: ['Cheers, friend.', 'Very kind.', 'This one’s for you.'],
+  flowers: ['For me? Really? You’ve made my week.', 'Oh! Nobody gives me flowers. Thank you.', 'Ranunculus! How did you know?'],
+  gift: [['For me? Oh, that’s kind.', 'Really? Thank you!', 'You didn’t have to do that.'], ['Oh, it’s lovely. Are you sure?', 'You’ve made my week.', 'I don’t know what to say. Thank you!'], ['This is far too much! I’m keeping it, though.', 'Is this real? I need to sit down.', 'Nobody has ever given me anything like this.']],
+  // in the shops: the helper, somebody who wants to get past, somebody who has paid
+  helper: ['Shout if you need anything.', 'New in this week, those.', 'Let me know if I’m in your way.'], past: ['Sorry, can I just …', 'Excuse me.', 'Coming through. Thanks.'], out: ['Cheers, then!', 'Bye!', 'See you next week.'],
+  price: Array.from({ length: 24 }, (_, i) => `That’s $${i + 3}, please.`), // what another customer has to pay
+  paidIn: ['Safe with us.', 'That’s gone in.', 'Very sensible.'], paidOut: ['There you are. Count it, please.', 'Don’t spend it all at once. Or do.'],
+  noPost: ['Nothing today. Try tomorrow. That’s the whole job, really.', 'Not a thing. You have to send one to get one.'], post: ['One card. Lovely handwriting. I didn’t read it. Much.'],
+  tv: ['A man is explaining how to fold a fitted sheet. He is losing.', 'Weather: “some”.', 'A repeat of the 1987 tram race. The tram wins.', 'Two chefs disagree about an onion.', 'A documentary about the pier. It has a lot of pier in it.', 'The news. The mayor has opened a bench.'],
+};
+// what your own character says in shops
+export const ASKED = { going: 'How’s it going?', business: 'How’s business?' };

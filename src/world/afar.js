@@ -1,0 +1,23 @@
+// What you see of the other side from far away: Tansy Island from Miami Beach, and Miami Beach from the island, hazy, in its true place and size.
+import * as THREE from 'three';
+import { Mesher, L } from '../engine/mesher.js';
+import { mats } from '../engine/mats.js';
+import { hex, rng } from '../engine/util.js';
+import { LOTS, ISLE, BEACH, PIER, AIR } from './plan.js';
+import { block } from './sights.js';
+const c = hex, night = (M, r, x, y, z, w, h, nx, nz) => { const a = nz ? [w, 0] : [0, w], o = .4, p = (s, v) => [x + nx * o + a[0] * s, y + v, z + nz * o + a[1] * s]; M.quad(p(-1, 0), p(1, 0), p(1, h), p(-1, h), L.glow, r() < .7 ? [255, 214, 150] : [220, 232, 255]); };
+// ox, oz: where its own zero lies in the numbers of the place you are in
+export async function island(ox, oz) {
+  const d = await (await fetch('assets/places/island/far.json')).json(), M = new Mesher(), { step: S, x0, z0, n, m, h, wood } = d, at = (i, j) => h[j * n + i] / 10, p = (i, j) => [(x0 + i) * S + ox, Math.max(-3.5, at(i, j)) + (wood[j * n + i] === '1' ? 7 : 0), (z0 + j) * S + oz], grass = c(0x7f9a5c), tree = c(0x4f7048), sand = c(0xe6d6ae), rock = c(0x9a8f7e), r = rng(5);
+  for (let j = 0; j < m - 1; j++) for (let i = 0; i < n - 1; i++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], hi = Math.max(...q), lo = Math.min(...q); if (hi < -2.4) continue; const w = [0, 1, n, n + 1].reduce((s, k) => s + +wood[j * n + i + k], 0); M.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), L.smooth, w > 1 ? tree : lo < -2 && hi > 6 ? rock : lo < 1 && hi < 4 ? sand : grass); }
+  const walls = [0xf2ead8, 0xe9d9c0, 0xd9cfc0, 0xf6f4ee, 0xe2c6a8, 0xcfd8d8].map(c), roofs = [0xa85c40, 0x8f5140, 0x5c6468, 0x6d5a4c].map(c); for (const [x, z, w, e, a, y, t] of d.b) { const X = x + ox, Z = z + oz, A = a / 100, q = Math.min(w, e) * .75; block(M, X, Z, A, w, e, y - 1, t - .5, L.smooth, walls[Math.floor(r() * 6)]); const col = roofs[Math.floor(r() * 4)], s = Math.sin(A), k = Math.cos(A), P = (u, v, H) => [X + u * k + v * s, H, Z - u * s + v * k], T = t - .5, long = w > e, g = long ? [P(-w, 0, T + q), P(w, 0, T + q)] : [P(0, -e, T + q), P(0, e, T + q)], C = [P(-w, e, T), P(w, e, T), P(w, -e, T), P(-w, -e, T)]; if (long) { M.quad(C[0], C[1], g[1], g[0], L.smooth, col); M.quad(C[2], C[3], g[0], g[1], L.smooth, col); } else { M.quad(C[1], C[2], g[0], g[1], L.smooth, col); M.quad(C[3], C[0], g[1], g[0], L.smooth, col); } if (r() < .5) night(M, r, X, y + 1.5, Z - Math.max(w, e) - .3, .9, 1.3, 0, -1); }
+  { const X = -930 + ox, Z = 128 + oz, y = 8; M.cyl(X, y - 6, Z, 2.8, y + 5.4, 2.3, 10, L.smooth, c(0xf6f3ea)); M.cyl(X, y + 5.4, Z, 2.3, y + 8.6, 2.1, 10, L.smooth, c(0xb8322a)); M.cyl(X, y + 8.6, Z, 2.1, y + 17, 1.6, 10, L.smooth, c(0xf6f3ea)); M.cyl(X, y + 17, Z, 1.4, y + 20.5, 1, 8, L.smooth, c(0x3a3e42)); }
+  return mesh(M);
+}
+export function city(ox, oz) {
+  const M = new Mesher(), r = rng(9), box = (x0, y0, z0, x1, y1, z1, col) => M.box(x0 + ox, y0, z0 + oz, x1 + ox, y1, z1 + oz, L.smooth, col, 'b'), tones = [0xb06a4a, 0xc9b48c, 0xd8cdb8, 0xa8583f, 0xe6dcc8, 0x9aa3a8, 0xc7a27c].map(c), glass = [0x5c6670, 0x6d7a84, 0x4b545e, 0x8a939a].map(c); box(ISLE.x0, -4, ISLE.z0, ISLE.x1, .1, ISLE.z1, c(0xb9b4a8)); M.quad([BEACH.x0 + ox, -2.4, BEACH.z1 + oz], [BEACH.x1 + ox, -2.4, BEACH.z1 + oz], [BEACH.x1 + ox, .1, BEACH.z0 + oz], [BEACH.x0 + ox, .1, BEACH.z0 + oz], L.smooth, c(0xe8d6ac)); box(AIR.x0, -4, AIR.z0, AIR.x1, .1, AIR.z1, c(0x8f9a80)); box(PIER.x0, -.6, PIER.z0, PIER.x1, .14, PIER.z1, c(0x9a7a58));
+  for (const l of LOTS) { if (!l.floors) continue; const H = 5 + (l.floors - 1) * 3.5, tall = l.floors > 14; box(l.x0 + .3, 0, l.z0 + .3, l.x1 - .3, H, l.z1 - .3, tall ? glass[l.seed % 4] : tones[l.seed % 7]); if (tall) box(l.x0 + 3, H, l.z0 + 3, l.x1 - 3, H + 5, l.z1 - 3, glass[(l.seed + 1) % 4]); const n = Math.min(14, Math.round(l.floors * .7)); for (let i = 0; i < n; i++) night(M, r, l.x0 + 2 + r() * Math.max(1, l.x1 - l.x0 - 4) + ox, 2 + Math.floor(r() * l.floors) * 3.5, l.z1 + oz, 1.1, 1.7, 0, 1); }
+  { const x = (PIER.x0 + PIER.x1) / 2 + ox, y = 15.1, z = PIER.z1 - 13 + oz, R = 12, W = c(0xf2f2ee); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832, b = (i + 1) / 24 * 6.2832; M.bar([x, y + Math.sin(a) * R, z + Math.cos(a) * R], [x, y + Math.sin(b) * R, z + Math.cos(b) * R], .35, L.smooth, W, 4); if (i % 3 === 0) M.bar([x, y, z], [x, y + Math.sin(a) * R, z + Math.cos(a) * R], .16, L.smooth, W, 4); } for (const s of [-1, 1]) M.bar([x, y, z], [x + s * 6, 0, z], .4, L.smooth, c(0x2f7f8a), 4); }
+  return mesh(M);
+}
+const mesh = M => { const q = new THREE.Mesh(M.geo(), mats.afar ??= mats.afarFactory()); q.matrixAutoUpdate = false; q.frustumCulled = false; q.userData.env = 1; return q; };

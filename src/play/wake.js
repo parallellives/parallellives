@@ -1,0 +1,31 @@
+// The white track a boat leaves on the water: a ribbon that grows wider and fades.
+import * as THREE from 'three';
+import { clamp } from '../engine/util.js';
+import { mats } from '../engine/mats.js';
+import { WATER_Y } from '../world/plan.js';
+const N = 150, LIFE = 11;
+class Wake {
+  constructor(scene) { const g = this.g = new THREE.BufferGeometry(); this.p = new Float32Array(N * 9); this.a = new Float32Array(N * 12); const ix = []; for (let i = 0; i < N - 1; i++) for (let k = 0; k < 2; k++) { const a = i * 3 + k; ix.push(a, a + 3, a + 4, a, a + 4, a + 1); } g.setAttribute('position', new THREE.BufferAttribute(this.p, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('aW', new THREE.BufferAttribute(this.a, 4).setUsage(THREE.DynamicDrawUsage)); g.setIndex(ix); g.setDrawRange(0, 0); const m = this.m = new THREE.Mesh(g, mats.wake ??= mats.wakeFactory()); m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = 2; m.visible = false; m.userData.noRefl = 1; scene.add(m); this.l = []; this.run = 0; this.c = null; }
+  start(c) { this.c = c; this.l.length = 0; this.run = Math.random() * 50; }
+  // t: seconds since the water was here; the ribbon starts under the stern
+  update(dt, c) {
+    for (const q of this.l) q.t += dt; while (this.l.length && this.l.at(-1).t > this.l.at(-1).e) this.l.pop(); if (c) { const s = Math.sin(c.yaw), k = Math.cos(c.yaw), B = -c.K.L * .43, x = c.x + s * B, z = c.z + k * B, v = Math.abs(c.v || 0), L = this.l, last = L[1], step = Math.max(.35, v * .075), now = { x, z, nx: k, nz: -s, w: c.K.W * (c.wakeW || .8), v, t: 0, e: (c.wakeT || LIFE) * clamp(.35 + v / 12), d: this.run }; if (last && Math.hypot(last.x - x, last.z - z) > 60) L.length = 0; const m = L[1] ? Math.hypot(L[1].x - x, L[1].z - z) : 9; if (!L.length || m > step) { this.run += Math.min(m, 9); now.d = this.run; L.unshift(now); if (L.length < 2) L.unshift({ ...now }); } L[0] = { ...now, d: this.run + (L[1] ? Math.hypot(L[1].x - x, L[1].z - z) : 0) }; while (L.length > N) L.pop(); }
+    const n = this.l.length; if (n < 2) { this.m.visible = false; return !!c; } for (let i = 0; i < n; i++) { const q = this.l[i], w = q.w + q.t * (.35 + q.v * .085) / (1 + q.t * .10), f = clamp((q.v - .8) / 5) * clamp(1 - q.t / q.e) * (c ? 1 : clamp((this.l[0].d - q.d) / 3)), y = WATER_Y + .035; for (let k = 0; k < 3; k++) { const o = (k - 1) * w, j = (i * 3 + k) * 3, m = (i * 3 + k) * 4; this.p[j] = q.x + q.nx * o; this.p[j + 1] = y; this.p[j + 2] = q.z + q.nz * o; this.a[m] = (k - 1) * w; this.a[m + 1] = q.d; this.a[m + 2] = f; this.a[m + 3] = w; } }
+    const P = this.g.attributes.position, A = this.g.attributes.aW; P.clearUpdateRanges(); P.addUpdateRange(0, n * 9); A.clearUpdateRanges(); A.addUpdateRange(0, n * 12); P.needsUpdate = A.needsUpdate = true; this.g.setDrawRange(0, (n - 1) * 12); this.m.visible = true; return true; }
+}
+// The sheet of water a hull throws to both sides; only while she moves fast
+const SN = 18, SC = 6;
+class Spray {
+  constructor(scene) { const g = this.g = new THREE.BufferGeometry(), n = SN * SC * 2; this.p = new Float32Array(n * 3); this.a = new Float32Array(n * 4); const ix = []; for (let s = 0; s < 2; s++) for (let i = 0; i < SN - 1; i++) for (let k = 0; k < SC - 1; k++) { const a = (s * SN + i) * SC + k; ix.push(a, a + SC, a + SC + 1, a, a + SC + 1, a + 1); } g.setAttribute('position', new THREE.BufferAttribute(this.p, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('aS', new THREE.BufferAttribute(this.a, 4).setUsage(THREE.DynamicDrawUsage)); g.setIndex(ix); const m = this.m = new THREE.Mesh(g, mats.spray ??= mats.sprayFactory()); m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = 3; m.visible = false; m.userData.noRefl = 1; scene.add(m); this.run = 0; }
+  update(dt, c) {
+    const v = Math.abs(c?.v || 0); if (!c || v < 2.2) { this.m.visible = false; return; } this.run += v * dt * .8; const K = c.K, S = c.S || {}, s = Math.sin(c.yaw), k = Math.cos(c.yaw), big = K.L > 20, f = clamp((v - 2) / 9), up = c.pitch ? clamp(-c.pitch * 3, 0, .3) : 0, z0 = K.L * (big ? .47 : .30 - f * .16 - up * .5), z1 = -K.L * (big ? .4 : .52 + f * .12), slap = c.slap || 0, w = clamp((c.w || 0) * 1.2, -.7, .7) * (big ? 0 : 1); let n = 0;
+    for (let q = 0; q < 2; q++) { const sd = q ? -1 : 1, more = clamp(1 - sd * w) /* the outside of the bend throws less, the inside more */, H = (big ? .5 : (.16 + .40 * f) * (1 + slap)) * (.6 + .4 * more), O = (big ? 2.2 : (.5 + 1.5 * f) * (1 + slap * .5)) * (.6 + .4 * more); for (let i = 0; i < SN; i++) { const u = i / (SN - 1), z = z0 + (z1 - z0) * u, g = Math.sin(Math.min(1, u * 1.7) * Math.PI / 2), beam = K.W * (big ? Math.min(1, .55 + u * 1.5) : Math.min(1, .72 + u * 1.1)) * (z < -K.L / 2 ? 1 + (-K.L / 2 - z) * .05 : 1), str = f * (big ? 1.1 : .95) * Math.min(1, u * 5) * (1 - u * .15) * (1 - u ** 3) * (.55 + .45 * more) + slap * .3 * (1 - u); for (let j = 0; j < SC; j++) { const o = j / (SC - 1), lx = sd * (beam * .94 + O * g * o), y = WATER_Y + .03 + H * 4 * o * (1 - o) * g * (1 - u * .35), i3 = n * 3, i4 = n * 4; this.p[i3] = c.x + lx * k + z * s; this.p[i3 + 1] = y; this.p[i3 + 2] = c.z - lx * s + z * k; this.a[i4] = z + this.run; this.a[i4 + 1] = o; this.a[i4 + 2] = str; this.a[i4 + 3] = q; n++; } } }
+    this.g.attributes.position.needsUpdate = this.g.attributes.aS.needsUpdate = true; this.m.visible = true; }
+}
+export class Wakes {
+  constructor(game) { this.game = game; this.all = []; this.sprays = []; }
+  shift(dx, dz) { for (const w of this.all) for (const q of w.l) { q.x += dx; q.z += dz; } }
+  update(dt, boats) {
+    const cam = this.game.cam.cam.position, scene = this.game.gfx.scene, far = c => Math.hypot(c.x - cam.x, c.z - cam.z); for (const c of boats) { if (Math.abs(c.v || 0) < .8 || far(c) > 420) continue; if (this.all.some(w => w.c === c)) continue; let w = this.all.find(w => !w.c && !w.l.length); if (!w && this.all.length < 14) this.all.push(w = new Wake(scene)); w?.start(c); } for (const w of this.all) { const c = w.c, on = c && boats.includes(c) && Math.abs(c.v || 0) > .5; w.update(dt, on ? c : null); if (!on) w.c = null; }
+    const l = boats.filter(c => Math.abs(c.v || 0) > 2.2 && far(c) < 160).sort((a, b) => far(a) - far(b)).slice(0, 5); while (this.sprays.length < l.length) this.sprays.push(new Spray(scene)); this.sprays.forEach((q, i) => q.update(dt, l[i])); }
+}

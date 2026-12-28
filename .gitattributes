@@ -1,0 +1,13 @@
+# same line endings on Windows and Linux
+* text=auto eol=lf
+
+# models, pictures, sound and fonts are not text
+*.glb binary
+*.bin binary
+*.webp binary
+*.jpg binary
+*.png binary
+*.bmp binary
+*.ico binary
+*.mp3 binary
+*.woff2 binary

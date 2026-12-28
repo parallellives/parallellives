@@ -1,0 +1,15 @@
+// The voices of Bengaluru. `node tools/voices/lines.mjs bengaluru out.json`. Who records what: abroad.mjs and cast.mjs; the lines: content/places/bengaluru/talk.js and lines.js, content/menus.js, the metro's metro.js.
+// Each voice speaks English and what stands in Kannada, Hindi or Tamil; make.py takes the model that knows the language and keeps the voice. Invented people; never name or describe a real one.
+import { city, metro } from './abroad.mjs';
+const K = 'from Bengaluru, educated Indian English accent, conversational';
+const VOICES = {
+  bw1: { lean: ['bw2', 0.35], f0: [210, 255], g: 'f', temper: 'mild', look: `An Indian woman in her early twenties, bright clear voice, quick and friendly, ${K}` }, bw2: { f0: [180, 215], g: 'f', temper: 'mid', look: `An Indian woman of about forty, warm low voice, relaxed, ${K}` },
+  bw3: { lean: ['bw2', 0.35], f0: [190, 230], g: 'f', temper: 'hot', look: `An Indian woman of about thirty, crisp confident voice, fast, ${K}` }, bw4: { lean: ['bw2', 0.5], f0: [170, 205], g: 'f', temper: 'mid', look: `An Indian woman in her early fifties, strong slightly husky voice, motherly and direct, ${K}` },
+  bm1: { f0: [120, 155], g: 'm', temper: 'mild', look: `An Indian man in his mid twenties, light friendly voice, a little shy, ${K}` }, bm2: { f0: [90, 120], g: 'm', temper: 'mid', look: `An Indian man of about forty, deep easygoing voice, ${K}` },
+  bm3: { lean: ['bm2', 0.15], f0: [115, 150], g: 'm', temper: 'hot', look: `An Indian man of about thirty, medium low voice, quick and joking, ${K}` }, bm4: { lean: ['bo2', 0.35], f0: [95, 130], g: 'm', temper: 'mid', look: `An Indian man of about fifty, rough warm voice, like a driver who has talked to people all his life, ${K}` },
+  bo1: { f0: [165, 215], g: 'f', old: 1, temper: 'mild', look: `An Indian woman of about seventy, soft slow voice, kind grandmother, ${K}` }, bo2: { f0: [95, 140], g: 'm', old: 1, temper: 'hot', look: `An Indian man of about seventy, dry precise voice, retired teacher, ${K}` },
+  metro: { lean: ['bw2', 0.35], f0: [190, 235], g: 'f', says: 'metro', look: 'An Indian woman of about thirty-five, clear neutral announcer voice, even and polite, station announcement' },
+};
+const HERE = (await import('../../content/places/bengaluru/talk.js')).HERE, all = q => Object.values(q).flat(), stops = await metro('bengaluru', 2);
+const P = await city('bengaluru', { VOICES, jobs: 1, on: 1, SPOKEN: { 'You only! You owe me ${n} from last time.': 'You only! You owe me from last time.', 'First last time’s ${n}, then we’ll talk.': 'First last time’s money, then we’ll talk.' }, menus: ['darshini', 'indian', 'coffee', 'pub'], code: ['content/activities/dine.js'], roles: { receptionist: all(HERE.desk), 'security guard': all(HERE.gate), vendor: [...all(HERE.stall), ...all(HERE.tender)], 'auto driver': all(HERE.auto) }, extra: (v, V, i, add) => { if (V.says === 'metro') add('metro', stops, 'clear announcement in a metro train, even and polite'); } });
+export const { pack, kbps, ROLES, L, data, own, said, missing, open, packs, lines } = P; export { VOICES };

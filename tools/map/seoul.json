@@ -1,0 +1,1 @@
+{"id": "seoul", "bbox": [126.74, 37.4, 127.21, 37.72], "origin": [126.9779, 37.5663], "border": ["서울특별시", "4"], "lang": ["ko", "en"], "heights": "seoul", "extra": "../overture/seoul.jsonl", "borderFile": "seoul.border.json"}

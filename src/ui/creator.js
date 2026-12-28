@@ -1,0 +1,24 @@
+// The page for a new life: three cities side by side, the chosen one wide open with the character in it. Behind "I'm new here", in multiplayer only after the passkey.
+import { STARTS } from '../../content/starts.js';
+import { FIRST } from '../../content/towns.js';
+import { START } from '../../content/looks.js';
+import { pack } from '../core/look.js';
+import { BAGS } from '../life/bags.js';
+import { Maker, row } from './maker.js';
+import { h } from './ui.js';
+const photo = s => `assets/ui/start/${s}.webp`, time = t => new Date(Date.now() + t.hours * 36e5).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+const field = (label, o, note) => { const i = h('input', { autocomplete: 'off', spellcheck: false, ...o }), e = h('label', {}, label, i, h('small', {}, note)); e.i = i; return e; };
+/** builds the page into root. o: names (ask for a name, a username and a password as well), warn (a line below the button), done(what was chosen), back() and its text. Returns { say(text): what is wrong, close() } */
+export function creator(root, o) {
+  let town = FIRST, bag = '', busy = false; const spots = Object.fromEntries(STARTS.map(t => [t.id, t.spots[0][0]])), canvas = h('canvas', { ariaLabel: 'Your character. Drag to turn, wheel to come closer' }), M = new Maker(START, canvas), at = () => STARTS.find(t => t.id === town);
+  const name = field('Name', { type: 'text', name: 'name', maxLength: 16 }, 'Everybody sees it above you.'), user = field('Username', { type: 'text', name: 'newuser', maxLength: 20 }, 'For logging in. Letters and numbers, no spaces.'), word = field('User password', { type: 'text', name: 'newpassword', maxLength: 64 }, '6 characters or more. Remember both.'), bad = h('p', { className: 'bad', role: 'alert' });
+  const go = h('button', { type: 'submit', className: 'mkgo' }), note = h('p', { className: 'mknote' }), others = () => STARTS.filter(t => t.id !== town).map(t => t.name).join(' or ');
+  const where = row('Where', M.pick('spot', () => at().spots.map(([v, n]) => [v, n]), 'Where exactly', 'words', { now: () => spots[town], take: v => { spots[town] = v; M.show(); } }), note), bags = row('Bag, always with you', M.pick('bag', [['', 'None'], ...Object.entries(BAGS).map(([k, b]) => [k, b.name])], 'Bag', 'words', { now: () => bag, take: v => { bag = v; M.S.carry(v); M.show(); } }));
+  const wrong = () => !o.names ? null : name.i.value.trim().length < 2 ? [name, 'Type a name first, 2 letters or more.'] : !/^[\p{L}\p{N}][\p{L}\p{N}._-]{2,19}$/u.test(user.i.value.trim()) ? [user, 'Choose a username first: 3 to 20 letters or numbers, no spaces.'] : word.i.value.length < 6 ? [word, 'Make up a user password first, 6 characters or more.'] : null;
+  const say = t => { busy = go.disabled = false; bad.textContent = t || ''; }, send = async e => { e.preventDefault(); if (busy) return; const w = wrong(); say(w?.[1]); if (w) { M.open(0); w[0].i.focus(); return; } busy = go.disabled = true; await o.done({ look: pack(M.look), start: spots[town], bag, ...(o.names ? { name: name.i.value, user: user.i.value, password: word.i.value } : {}) }); };
+  const card = h('form', { className: 'mkcard', noValidate: true, on: { submit: send, click: e => e.stopPropagation() } }, ...M.tabs(['You', 'Body', 'Face', 'Hair', 'Clothes'], { You: [...(o.names ? [name, user, word] : []), where, M.from()] }), bad, go, o.warn ? h('p', { className: 'mknote' }, o.warn) : null, h('button', { type: 'button', className: 'mkback', on: { click: () => o.back() } }, o.backText || 'Back')); card.querySelectorAll('.mkpane')[4].append(bags);
+  const lives = STARTS.map(t => { const pic = h('i'), tag = h('button', { type: 'button' }), s = h('section', { className: 'life', on: { click: () => { if (town !== t.id) { town = t.id; M.show(); } } } }, pic, tag); return { t, s, pic, tag }; }), page = h('div', { className: 'newlife' }, h('h1', {}, 'Parallel ', h('br'), 'Lives'), h('main', {}, lives.map(l => l.s))); let was = '';
+  M.on(() => { go.textContent = `Start in ${at().name}`; note.textContent = `Click ${others()} to start there instead.`; for (const { t, s, pic, tag } of lives) { const on = t.id === town, p = t.spots.find(q => q[0] === spots[t.id]), key = photo(p[0]); if (pic.dataset.p !== key) { pic.dataset.p = key; pic.style.backgroundImage = `url(${key})`; } tag.replaceChildren(h('b', {}, t.name), h('span', {}, `${p[1]}, ${time(t)}`)); tag.ariaPressed = String(on); s.classList.toggle('on', on); if (on && was !== t.id) { was = t.id; s.append(canvas, card); } } page.querySelector('main').style.setProperty('--cols', lives.map(l => l.t.id === town ? 'minmax(0,3.1fr)' : 'minmax(0,1fr)').join(' ')); });
+  root.append(page); M.show(); if (o.names && matchMedia('(hover:hover)').matches) name.i.focus({ preventScroll: true });
+  return { say, maker: M, close() { M.dispose(); page.remove(); } };
+}

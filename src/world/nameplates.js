@@ -1,0 +1,19 @@
+// Street name signs at the corners of a real city: a post with a plate for each of the two streets, in the writing of the place and below it in Latin letters.
+// Called for every cell by town.js; the names come from the map. Colours: place.look.plates = [board, letters], else those here.
+import { L } from '../engine/mesher.js';
+const PLATE = { ko: ['#1c3f94', '#ffffff'], kn: ['#0f6a3c', '#ffffff'], en: ['#f6f4ec', '#20303a'] }, FONT = { ko: 'plain', kn: 'kannada' }, POST = [150, 154, 158], GAP = 45, MOST = 14;
+const inside = (p, x, z) => { let c = false; for (let i = 0, n = p.length, j = n - 2; i < n; j = i, i += 2) if ((p[i + 1] > z) !== (p[j + 1] > z) && x < (p[j] - p[i]) * (z - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) c = !c; return c; };
+const off = (p, x, z) => { let b = 1e9; for (let i = 0; i + 3 < p.length; i += 2) { const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], t = Math.max(0, Math.min(1, ((x - p[i]) * dx + (z - p[i + 1]) * dz) / (dx * dx + dz * dz || 1))); b = Math.min(b, Math.hypot(p[i] + dx * t - x, p[i + 1] + dz * t - z)); } return b; };
+// the way a street leaves its end, looked at some metres further on
+const way = (p, end) => { const n = p.length, s = end ? -2 : 2; let i = end ? n - 2 : 0; const x = p[i], z = p[i + 1]; for (;;) { i += s; if (i < 0 || i >= n) { i -= s; break; } if (Math.hypot(p[i] - x, p[i + 1] - z) > 5) break; } const l = Math.hypot(p[i] - x, p[i + 1] - z) || 1; return [(p[i] - x) / l, (p[i + 1] - z) / l]; };
+export function* nameplates(T, o, C) {
+  const X = o.ci * 250, Z = o.cj * 250, near = (C.near || C.r).filter(r => !(r.f & 3)), at = new Map(), lang = T.place?.lang?.[0] || 'en', [bg, ink] = T.place?.look?.plates || PLATE[lang] || PLATE.en, done = [], text = n => Array.isArray(n) ? n : [n, ''];
+  for (const r of near) { if (r.c > 9 || r.f & 4) continue; const p = r.p, n = p.length; for (const e of [0, 1]) { const x = p[e ? n - 2 : 0], z = p[e ? n - 1 : 1]; if (x < X || z < Z || x >= X + 250 || z >= Z + 250) continue; const k = Math.round(x * 2) + ',' + Math.round(z * 2); if (!at.has(k)) at.set(k, { x, z, l: [] }); at.get(k).l.push({ r, u: way(p, e) }); } } yield;
+  const J = [...at.values()].filter(j => j.l.length > 2).sort((a, b) => Math.min(...a.l.map(q => q.r.c)) - Math.min(...b.l.map(q => q.r.c)) || a.x - b.x || a.z - b.z); let n = 0;
+  for (const j of J) {
+    if (done.length >= MOST) break; if (done.some(q => Math.hypot(q[0] - j.x, q[1] - j.z) < GAP)) continue; let put = null;
+    for (const a of j.l) { if (put) break; for (const b of j.l) { const na = text(a.r.n)[0], nb = text(b.r.n)[0], s = Math.abs(a.u[0] * b.u[1] - a.u[1] * b.u[0]); if (!na || !nb || na >= nb || s < .75) continue; const g = a.r.c <= 5 || b.r.c <= 5 ? 1.1 : .55, da = (a.r.w / 2 + g) / s, db = (b.r.w / 2 + g) / s, x = j.x + b.u[0] * da + a.u[0] * db, z = j.z + b.u[1] * da + a.u[1] * db; if (near.some(r => r.c <= 9 && off(r.p, x, z) < r.w / 2 + .3) || C.b.some(h => Math.abs(h.p[0] - x) < 90 && Math.abs(h.p[1] - z) < 90 && (inside(h.p, x, z) || off([...h.p, h.p[0], h.p[1]], x, z) < .35))) continue; put = { x, z, l: [a, b] }; break; } }
+    if (++n % 6 === 0) yield; if (!put) continue; done.push([j.x, j.z]); const y = T.place?.land?.groundY?.(put.x, put.z) ?? T.hill?.h(put.x, put.z) ?? 0; o.MF.cyl(put.x, y, put.z, .035, y + 2.95, .03, 8, L.metal, POST); (o.solids ??= []).push({ cx: put.x, cz: put.z, r: .07, h: y + 3 });
+    put.l.forEach(({ r, u }, i) => { const [t, s] = text(r.n), latin = /^[\x20-\u024f]*$/.test(t), w = Math.max(.85, Math.min(1.6, .3 + t.replace(/\p{M}/gu, '').length * (latin ? .085 : .15)), Math.min(1.6, .25 + (s || '').length * .055)); (o.signs ??= []).push([{ text: t, sub: s && s !== t ? s : '', colours: [bg, ink, ink], font: latin ? 'round' : FONT[lang], lit: .12, rim: ink, w, h: s && s !== t ? .32 : .24, max: 256 }, [put.x, y + 2.72 - i * .36, put.z], [-u[1], u[0]], { d: .03, back: 1 }]); });
+  }
+}

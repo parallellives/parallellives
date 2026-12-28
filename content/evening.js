@@ -1,0 +1,7 @@
+// Who works in the rooms for the evening and what they say (KINDS, like content/foreign.js). A file of its own without imports: content/stock.js needs it before most of the others are there. The rooms: content/nightlife.js.
+const K = (label, role, hi, thanks, bye, o) => ({ label, role, hi, thanks, bye, stock: [], order: [], services: [], people: [2, 5], ...o });
+export const KINDS3 = {
+  bar: K('Pub', 'landlord', [['어서 오세요! 편한 자리 앉으세요.', 'Welcome! Sit wherever you like.'], ['몇 분이세요?', 'How many of you?']], [['맛있게 드세요!', 'Enjoy!']], [['또 오세요!', 'Come again!'], ['조심히 들어가세요.', 'Get home safely.']], { av: ['m09', 'm17', 'f07'], seat: 1, adult: 1, people: [3, 6], clips: ['work', 'idle1', 'work'] }),
+  noraebang: K('Noraebang', 'at the desk', [['어서 오세요! 빈 방 아무 데나 들어가세요.', 'Welcome! Take any room that’s free.'], ['한 곡에 천 원이에요. 마이크는 방에 있어요.', 'A thousand won a song. The microphone is in the room.']], [['재밌게 노세요!', 'Have fun!']], [['목 괜찮으세요? 또 오세요!', 'How’s your throat? Come again!']], { av: ['m18', 'f12', 'm17'], people: [1, 2], stock: ['water', 'cola', 'vitamin', 'honeychips', 'gum'], clips: ['phone', 'idle1', 'idle2'] }),
+  danceclub: K('Club', 'bartender', [['어서 오세요!', 'Welcome!'], ['오늘 디제이 진짜 좋아요.', 'The DJ’s really good tonight.']], [['건배!', 'Cheers!']], [['벌써 가세요?', 'Leaving already?']], { av: ['m09', 'f02', 'm17'], adult: 1, people: [0, 1], clips: ['work', 'idle1', 'work'] }),
+};

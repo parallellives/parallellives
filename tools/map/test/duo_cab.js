@@ -1,0 +1,8 @@
+// Anna and Ben are in Seoul together; she takes a taxi to Myeong-dong and asks him along
+await Promise.all([A.run("await G.travel.go('seoul', {}); return 1"), B.run("await G.travel.go('seoul', {}); return 1")]); await sleep(1.5); const d = K => K.run(`const e = [...N.ents.values()].find(e => e.k === 'u')?.ob; return e ? Math.round(Math.hypot(e.x - P.x, e.z - P.z)) : null`);
+T('both in Seoul, close to each other', (await d(A)) !== null && (await d(A)) < 15, [await d(A), await d(B)]);
+T('Anna sees who can come', (await A.run('return G.hop.mates().length')) === 1, await A.run('return G.hop.mates().map(m => m.name)'));
+await A.run("const s = G.places.find(s => /Myeong/.test(s.label)); G.money = 100; for (const m of G.hop.mates()) G.net.link.send({ t: 'e', e: 'trip', to: m.pid, d: { k: 'cab', to: G.travel.id, x: Math.round(s.x), z: Math.round(s.z), a: s.a, label: s.label } }); globalThis.cab = G.hop.go({ x: s.x, z: s.z, a: s.a, label: s.label }, 9); return 1"); await sleep(1);
+T('Ben is asked', await B.run('return !!G.hop.inv'), await B.run('return G.hop.inv && [G.hop.inv.name, G.hop.inv.d.label]')); await B.run('const i = G.hop.inv; G.hop.inv = null; globalThis.cab = G.hop.go(i.d); return 1');
+for (let i = 0; i < 90 && ((await A.run('return G.hop.busy')) || (await B.run('return G.hop.busy'))); i++) await sleep(.2); await sleep(1.5);
+T('Anna is there', /Myeong/.test(await A.run('return G.placeName')), await A.run('return [G.placeName, G.money]')); T('Ben too', /Myeong/.test(await B.run('return G.placeName')), await B.run('return [G.placeName, G.money]')); T('and they see each other', (await d(A)) !== null && (await d(A)) < 20 && (await d(B)) !== null, [await d(A), await d(B)]); await B.shot('cab');

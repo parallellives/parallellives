@@ -1,0 +1,36 @@
+// What you can bump into: boxes (straight or turned) and circles in a grid, and the vehicles moving about between them.
+export const LYING = { lying: true }; // for bodies on the ground: only vehicles that stand still are in their way
+const O = [0, 0];
+// moves a circle out of one shape; the new middle is in O. False when they do not touch
+export function apart(s, x, z, r) {
+  if (s.r) { const dx = x - s.cx, dz = z - s.cz, d = Math.hypot(dx, dz), m = r + s.r; if (d >= m) return false; const q = d || 1e-3; O[0] = s.cx + (d ? dx / q : 1) * m; O[1] = s.cz + dz / q * m; return true; }
+  const T = s.a !== undefined, w = T ? s.w : (s.x1 - s.x0) / 2, d = T ? s.d : (s.z1 - s.z0) / 2, dx = x - (T ? s.cx : s.x0 + w), dz = z - (T ? s.cz : s.z0 + d); let u = T ? dx * s.cs - dz * s.sn : dx, v = T ? dx * s.sn + dz * s.cs : dz; const p = u < -w ? -w : u > w ? w : u, q = v < -d ? -d : v > d ? d : v, eu = u - p, ev = v - q, d2 = eu * eu + ev * ev; if (d2 >= r * r) return false;
+  if (d2 > 1e-8) { const k = r / Math.sqrt(d2); u = p + eu * k; v = q + ev * k; } else if (w - Math.abs(u) < d - Math.abs(v)) u = (u < 0 ? -1 : 1) * (w + r); else v = (v < 0 ? -1 : 1) * (d + r);
+  if (T) { O[0] = s.cx + u * s.cs + v * s.sn; O[1] = s.cz - u * s.sn + v * s.cs; } else { O[0] = s.x0 + w + u; O[1] = s.z0 + d + v; } return true;
+}
+export const moved = () => O;
+// is this point on top of the shape, give or take a little?
+export const over = (s, x, z, pad = 0) => { if (s.r) return Math.hypot(x - s.cx, z - s.cz) < s.r + pad; if (s.a !== undefined) { const dx = x - s.cx, dz = z - s.cz; return Math.abs(dx * s.cs - dz * s.sn) < s.w + pad && Math.abs(dx * s.sn + dz * s.cs) < s.d + pad; } return x > s.x0 - pad && x < s.x1 + pad && z > s.z0 - pad && z < s.z1 + pad; };
+// which way the side of the shape at this point faces; null on its top
+export function facing(s, x, z) { if (s.r) { const d = Math.hypot(x - s.cx, z - s.cz) || 1; return [(x - s.cx) / d, 0, (z - s.cz) / d]; } const T = s.a !== undefined, w = T ? s.w : (s.x1 - s.x0) / 2, d = T ? s.d : (s.z1 - s.z0) / 2, dx = x - (T ? s.cx : s.x0 + w), dz = z - (T ? s.cz : s.z0 + d), u = T ? dx * s.cs - dz * s.sn : dx, v = T ? dx * s.sn + dz * s.cs : dz, a = w - Math.abs(u), b = d - Math.abs(v); if (Math.min(a, b) > .06) return null; const p = a < b ? Math.sign(u) || 1 : 0, q = a < b ? 0 : Math.sign(v) || 1; return T ? [p * s.cs + q * s.sn, 0, -p * s.sn + q * s.cs] : [p, 0, q]; }
+// the turned box a vehicle takes up; kept up to date by traffic.js
+export function turn(s, cx, cz, a) { s.cx = cx; s.cz = cz; if (a !== s.a) { s.a = a; s.sn = Math.sin(a); s.cs = Math.cos(a); } return s; }
+// part of a line that lies inside a shape: [from, to] or null
+const SPAN = [0, 0]; function span(s, x, z, dx, dz, pad, a, b) { if (s.a !== undefined) { const ex = x - s.cx, ez = z - s.cz; x = ex * s.cs - ez * s.sn; z = ex * s.sn + ez * s.cs; const t = dx * s.cs - dz * s.sn; dz = dx * s.sn + dz * s.cs; dx = t; } const T = s.a !== undefined, x0 = T ? -s.w : s.x0, x1 = T ? s.w : s.x1, z0 = T ? -s.d : s.z0, z1 = T ? s.d : s.z1; for (let i = 0; i < 2; i++) { const o = i ? z : x, d = i ? dz : dx, lo = (i ? z0 : x0) - pad, hi = (i ? z1 : x1) + pad; if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) return null; continue; } let u = (lo - o) / d, v = (hi - o) / d; if (u > v) { const t = u; u = v; v = t; } if (u > a) a = u; if (v < b) b = v; if (a > b) return null; } SPAN[0] = a; SPAN[1] = b; return SPAN; }
+export class Solids {
+  constructor() { this.g = new Map(); this.S = 8; this.t = 0; this.movers = null; }
+  key(i, j) { return i * 65536 + j; }
+  // [x0, z0, x1, z1, height], or { cx, cz, r, h } for a round one, or { cx, cz, w, d, a, h } for a box turned by a (w and d are half its width and depth)
+  add(s) { if (Array.isArray(s)) s = { x0: s[0], z0: s[1], x1: s[2], z1: s[3], h: s[4] ?? 3 }; else if (s.r) Object.assign(s, { x0: s.cx - s.r, x1: s.cx + s.r, z0: s.cz - s.r, z1: s.cz + s.r }); else if (s.a !== undefined) { s.sn = Math.sin(s.a); s.cs = Math.cos(s.a); const p = s.w * Math.abs(s.cs) + s.d * Math.abs(s.sn), q = s.w * Math.abs(s.sn) + s.d * Math.abs(s.cs); Object.assign(s, { x0: s.cx - p, x1: s.cx + p, z0: s.cz - q, z1: s.cz + q }); } s.t = 0; const S = this.S; for (let i = Math.floor(s.x0 / S); i <= Math.floor(s.x1 / S); i++) for (let j = Math.floor(s.z0 / S); j <= Math.floor(s.z1 / S); j++) { const k = this.key(i, j); (this.g.get(k) || this.g.set(k, []).get(k)).push(s); } return s; }
+  remove(s) { const S = this.S; for (let i = Math.floor(s.x0 / S); i <= Math.floor(s.x1 / S); i++) for (let j = Math.floor(s.z0 / S); j <= Math.floor(s.z1 / S); j++) { const k = this.key(i, j), l = this.g.get(k), q = l ? l.indexOf(s) : -1; if (q < 0) continue; if (l.length === 1) this.g.delete(k); else { l[q] = l[l.length - 1]; l.pop(); } } }
+  near(x, z, r, f) { const S = this.S; this.t++; for (let i = Math.floor((x - r) / S); i <= Math.floor((x + r) / S); i++) for (let j = Math.floor((z - r) / S); j <= Math.floor((z + r) / S); j++) { const l = this.g.get(this.key(i, j)); if (l) for (const s of l) if (s.t !== this.t) { s.t = this.t; if (!s.off) f(s); } } }
+  // pushes a standing circle out of everything taller than its feet; returns [x, z, hit]. skip: a vehicle to ignore, true for all moving ones, or LYING
+  push(x, z, r, y = 0, skip) {
+    let hit = null; const M = skip === true ? null : this.movers; for (let k = 0; k < 4; k++) { let any = false;
+      if (M) for (const m of M) { if (m.ob === skip || y > m.h - .05 || skip === LYING && m.v > 1 || Math.abs(x - m.cx) > m.R + r || Math.abs(z - m.cz) > m.R + r || !apart(m, x, z, r)) continue; x = O[0]; z = O[1]; any = true; hit = m; }
+      this.near(x, z, r, s => { if (s.h !== undefined && y > s.h - .05 || s.ob && s.ob === skip || !apart(s, x, z, r)) return; x = O[0]; z = O[1]; any = true; hit = s; }); if (!any) break; } return [x, z, hit]; }
+  // the same for a sloping ray, for bullets: returns [distance, solid], counting along the ray. Moving vehicles are not part of this one
+  ray3(x, y, z, dx, dy, dz, max) { let best = max, what = null; const h = Math.hypot(dx, dz) || 1e-6, n = Math.ceil(max * h / 6); for (let q = 0; q <= n; q++) { const t = Math.min(max, q * 6 / h); this.near(x + dx * t, z + dz * t, 4.5, s => { const p = span(s, x, z, dx, dz, 0, 0, best); if (!p) return; let a = p[0]; const b = p[1]; if (s.h !== undefined && y + dy * a > s.h) { if (dy >= 0) return; a = (s.h - y) / dy; if (a > b) return; } if (a < best) { best = a; what = s; } }); if (best < t - 5 / h) break; } return [best, what]; }
+  // distance along a ray (at height y) before something is in the way
+  ray(x, z, dx, dz, max, y = 1.4, pad = 0, skip) { let best = max; if (this.movers && skip !== true) for (const m of this.movers) { if (m.ob === skip || m.h < y || over(m, x, z, pad)) continue; const p = span(m, x, z, dx, dz, pad, 0, best); if (p && p[0] < best) best = p[0]; } const n = Math.ceil(max / 6); for (let q = 0; q <= n; q++) { const t = Math.min(max, q * 6); this.near(x + dx * t, z + dz * t, 4.5, s => { if (s.h !== undefined && s.h < y || s.ob && s.ob === skip) return; const p = span(s, x, z, dx, dz, pad, 0, best); if (p && p[0] < best) best = p[0]; }); if (best < t - 5) break; } return best; }
+}

@@ -1,0 +1,3 @@
+// X waves; X again while people are looking starts a dance.
+import { PASS } from '../reactions.js';
+export default { id: 'emotes', update(dt, o, G) { const P = G.player; if (P.riding || P.mode || G.modal || G.frozen) return; if (G.input.tap('KeyX')) { if (G.time - (this.last || -9) < 3) { P.gesture(['dance1', 'dance2', 'dance3'][Math.floor(Math.random() * 3)], { loop: true }); this.on = true; G.people.react('dance', P.x, P.z, 9); } else { P.gesture(Math.random() < .5 ? 'wave' : 'wave2', { part: 'arm', secs: 1.9 }); if (G.people.react('wave', P.x, P.z, 9)) G.wait(.7).then(() => { const p = G.people.nearest(P.x, P.z, 7, q => q.glance > 0); if (p) G.speak(p, PASS.hello, 1.8, { p: 1, loud: 2 }); }); } this.last = G.time; } } };

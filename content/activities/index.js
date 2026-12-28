@@ -1,0 +1,24 @@
+// Every activity in the game. To add one: write a file next to this one, import it here and put it in the list.
+import food from './food.js';
+import sit from './sit.js';
+import clothes from './clothes.js';
+import emotes from './emotes.js';
+import home from './home.js';
+import arcade from './arcade.js';
+import nightclub from './nightclub.js';
+import skydeck from './skydeck.js';
+import wheel from './wheel.js';
+import transit from './transit.js';
+import sports from './sports.js';
+import street from './street.js';
+import pockets from './pockets.js';
+import stores from './stores.js';
+import dine from './dine.js';
+import around from './around.js';
+import autos from './autos.js';
+import noraebang from './noraebang.js';
+import insides from './insides.js';
+import security from './security.js';
+import hotel from './hotel.js';
+import omakase from './omakase.js';
+export const ACTIVITIES = [food, sit, clothes, emotes, home, arcade, nightclub, skydeck, wheel, transit, sports, street, pockets, stores, dine, around, autos, noraebang, insides, security, hotel, omakase];

@@ -1,0 +1,9 @@
+// The main roads of a whole city in one file, for finding the way over long distances: node tools/map/main.mjs bengaluru
+// Taken from the finished tiles, so node numbers and places are the same as those of the streets that are built. Tunnels are left out: they are closed in the game.
+import fs from 'node:fs'; import zlib from 'node:zlib';
+const TOP = 5, EPS = 1.2; // up to which class; how far (m) the line may be from the road
+const place = process.argv[2], dir = new URL(`../../assets/places/${place}/`, import.meta.url).pathname, un = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(f)));
+const slim = p => { const keep = new Uint8Array(p.length), st = [[0, p.length - 1]]; keep[0] = keep[p.length - 1] = 1; while (st.length) { const [a, b] = st.pop(), A = p[a], B = p[b], dx = B[0] - A[0], dz = B[1] - A[1], l = dx * dx + dz * dz || 1; let m = -1, md = EPS; for (let i = a + 1; i < b; i++) { const t = Math.max(0, Math.min(1, ((p[i][0] - A[0]) * dx + (p[i][1] - A[1]) * dz) / l)), d = Math.hypot(A[0] + dx * t - p[i][0], A[1] + dz * t - p[i][1]); if (d > md) { md = d; m = i; } } if (m > 0) { keep[m] = 1; st.push([a, m], [m, b]); } } return p.filter((_, i) => keep[i]); };
+const seen = new Set(), out = []; let tunnels = 0; for (const [i, j] of un0(dir + 'index.json').tiles) { const f = `${dir}t/${i}_${j}.tile`; if (!fs.existsSync(f)) continue; for (const r of un(f).r) { if (r[1] > TOP || seen.has(r[0])) continue; seen.add(r[0]); if (r[2] & 2) { tunnels++; continue; } const q = r[10], p = []; for (let n = 0; n < q.length; n += 2) p.push([i * 1000 + q[n] / 10, j * 1000 + q[n + 1] / 10]); out.push([r[8], r[9], r[3], r[1], slim(p).flatMap(([x, z]) => [Math.round(x), Math.round(z)])]); } }
+function un0(f) { return JSON.parse(fs.readFileSync(f)); }
+const z = zlib.gzipSync(JSON.stringify(out), { level: 9 }); fs.writeFileSync(dir + 'main.tile', z); console.log(place, out.length, 'roads,', tunnels, 'tunnels left out,', z.length >> 10, 'KB');

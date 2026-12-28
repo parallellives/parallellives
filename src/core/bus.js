@@ -1,0 +1,2 @@
+// Events. Anything can listen: game.on('enter', p => ...). Returns a function that stops listening.
+export class Bus { constructor() { this.m = new Map(); } on(n, f) { (this.m.get(n) || this.m.set(n, new Set()).get(n)).add(f); return () => this.m.get(n)?.delete(f); } once(n, f) { const off = this.on(n, (...a) => { off(); f(...a); }); return off; } emit(n, ...a) { for (const f of [...(this.m.get(n) || [])]) { try { f(...a); } catch (e) { console.error('in event', n, e); } } } }

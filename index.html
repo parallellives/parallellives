@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parallel Lives</title>
+<meta name="description" content="An open-world 3D city game that runs in the browser. You roam a coastal city on foot or by car, walk into buildings, climb the stairs or take the lift to real floors and roofs, talk to people, ride the tram, shop, swim, fight and take photos. Realistic look, third-person camera, day and night, weather. No missions; a sandbox in the style of GTA free roam.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="-1"></canvas>
+<div id="title">
+<div class="front"><section class="hi"><h1>Parallel <br>Lives</h1><p class="say"></p>
+<div id="login"></div>
+<div class="go" id="loading" hidden><div class="track"><div id="bar"></div></div><span id="what" role="status">Finding the city</span><button id="go" type="button" hidden>Enter Parallel Lives</button></div>
+</section></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

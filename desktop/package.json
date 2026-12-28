@@ -1,0 +1,28 @@
+{
+  "name": "parallel-lives",
+  "productName": "Parallel Lives",
+  "version": "1.0.0",
+  "description": "An open city to walk, drive, fight and hang about in.",
+  "author": "Parallel Lives",
+  "private": true,
+  "main": "main.js",
+  "scripts": { "build": "electron-builder --win nsis --x64 --publish never" },
+  "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
+  "build": {
+    "appId": "game.parallellives.desktop",
+    "copyright": "Parallel Lives. Licences of the parts: SOURCES.md",
+    "electronLanguages": ["en-US"],
+    "directories": { "output": "../dist", "buildResources": "art" },
+    "files": [
+      "main.js", "preload.js", "package.json",
+      { "from": "..", "to": "game", "filter": ["index.html", "style.css", "icon.svg", "SOURCES.md", "src/**/*", "content/**/*", "assets/**/*", "fonts/**/*", "vendor/**/*"] }
+    ],
+    "electronFuses": { "runAsNode": false, "enableNodeOptionsEnvironmentVariable": false, "enableNodeCliInspectArguments": false, "onlyLoadAppFromAsar": true },
+    "win": { "icon": "art/icon.ico", "target": "nsis" },
+    "nsis": {
+      "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": "always", "createStartMenuShortcut": true, "shortcutName": "Parallel Lives",
+      "artifactName": "Parallel-Lives-Setup-${version}.exe", "installerIcon": "art/icon.ico", "uninstallerIcon": "art/icon.ico", "installerSidebar": "art/side.bmp", "uninstallerSidebar": "art/side.bmp", "installerHeader": "art/head.bmp",
+      "include": "installer.nsh", "deleteAppDataOnUninstall": false, "uninstallDisplayName": "Parallel Lives"
+    }
+  }
+}

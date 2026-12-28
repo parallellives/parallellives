@@ -1,0 +1,2 @@
+// How a passenger names the places they want to go to: the labels from the map, as src/play/company.js puts them into a sentence. If a label changes on the map, change it here too and record that line again; until then the passenger who says it is heard as a melody.
+export const spots = ['the Long Pour', 'Oda’s Corner', 'Thread & Tide', 'Calder Park', 'Town Beach', 'Police station', 'Ferris wheel', 'Seafront tram stop', 'the Low Room', 'Token', 'Basketball court', 'Lamplighter’s Lane'];

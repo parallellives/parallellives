@@ -1,0 +1,6 @@
+// Tansy Island: the people of the first city's voices, with the island's own lines (content/places/island.talk.js) in a pack of its own on top of assets/voices/miami.
+import { city } from './abroad.mjs';
+import * as BASE from './miami.mjs';
+const { KINDS2 } = await import('../../content/foreign.js'), SHIPS = (await import('../../content/places/sealane.js')).FERRY.ships, T = await import('../../content/places/island.talk.js'), VOICES = Object.fromEntries(Object.entries(BASE.VOICES).filter(([, V]) => !V.you && !V.says).map(([v, { g, old, temper, f0, look }]) => [v, { g, ...(old ? { old } : {}), temper, f0, look, ...(['w1', 'w3', 'w6', 'm2', 'm4', 'm5', 'o1', 'o2'].includes(v) ? {} : { shop: 1, moods: [], jobs: [] }) }]));
+const P = await city('island', { VOICES, same: 1, airport: false, kinds: ['coffee', ...['pub', 'seafood', 'beachbar', 'hostel'].filter(k => KINDS2[k])], menus: ['pub', 'seafood', 'beachbar', 'coffee'], packs: ['miami', 'island'], more: () => Object.values(T.FERRY || {}).flat().flatMap(t => String(t).includes('{ship}') ? SHIPS.map(s => t.replace('{ship}', s.name)) : [t]) });
+export const { pack, kbps, ROLES, L, data, own, said, missing, open, packs, kinds, lines } = P; export { VOICES };

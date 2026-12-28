@@ -1,0 +1,32 @@
+{
+ "exits": 12,
+ "same": {"이수": "총신대입구", "서울": "서울역"},
+ "names": {"창동": "Chang-dong", "동묘앞": "Dongmyo", "외대앞": "Hankuk Univ. of Foreign Studies", "광운대": "Kwangwoon Univ.", "동대문역사문화공원": "Dongdaemun History & Culture Park", "한양대": "Hanyang Univ.", "건대입구": "Konkuk Univ.", "서울대입구": "Seoul Nat'l Univ.", "이대": "Ewha Womans Univ.", "홍대입구": "Hongik Univ.", "태릉입구": "Taereung", "서울숲": "Seoul Forest", "압구정로데오": "Apgujeong Rodeo", "4.19민주묘지": "April 19th Nat'l Cemetery", "서울지방병무청": "Seoul Military Manpower Office", "성신여대입구": "Sungshin Women's Univ.", "구로디지털단지": "Guro Digital Complex", "가산디지털단지": "Gasan Digital Complex", "총신대입구": ["총신대입구", "Chongshin Univ. (Isu)"], "서울역": ["서울역", "Seoul Station"], "삼성": "Samseong", "부천시청": "Bucheon City Hall", "김포공항": "Gimpo Int'l Airport"},
+ "apart": ["신촌", "양평"],
+ "lines": [
+  {"id": "1", "ref": "1", "route": "소요산 → 인천", "n": ["1호선", "Line 1"], "c": "#0052A4"},
+  {"id": "1b", "ref": "1", "route": "광운대 → 서동탄", "from": "구로", "part": "1", "s": "1", "n": ["1호선 경부선 방면", "Line 1 Gyeongbu branch"], "c": "#0052A4"},
+  {"id": "2", "ref": "2", "route": "내선순환", "loop": true, "n": ["2호선", "Line 2"], "c": "#00A84D"},
+  {"id": "2a", "ref": "2", "route": "성수 → 신설동", "part": "2", "s": "2", "n": ["2호선 성수지선", "Line 2 Seongsu branch"], "c": "#00A84D"},
+  {"id": "2b", "ref": "2", "route": "신도림 → 까치산", "part": "2", "s": "2", "n": ["2호선 신정지선", "Line 2 Sinjeong branch"], "c": "#00A84D"},
+  {"id": "3", "ref": "3", "route": "대화 → 오금", "n": ["3호선", "Line 3"], "c": "#EF7C1C"},
+  {"id": "4", "ref": "4", "route": "불암산 → 오이도", "to": "반월", "n": ["4호선", "Line 4"], "c": "#00A5DE"},
+  {"id": "5", "ref": "5", "route": "방화 → 하남검단산", "n": ["5호선", "Line 5"], "c": "#996CAC"},
+  {"id": "5b", "ref": "5", "route": "강동 → 마천", "part": "5", "s": "5", "n": ["5호선 마천지선", "Line 5 Macheon branch"], "c": "#996CAC"},
+  {"id": "6", "ref": "6", "route": "응암순환 → 신내", "n": ["6호선", "Line 6"], "c": "#CD7C2F"},
+  {"id": "7", "ref": "7", "route": "장암 → 석남", "n": ["7호선", "Line 7"], "c": "#747F00"},
+  {"id": "8", "ref": "8", "route": "별내 → 모란", "n": ["8호선", "Line 8"], "c": "#E6186C"},
+  {"id": "9", "ref": "9", "route": "개화 → 중앙보훈병원", "n": ["9호선", "Line 9"], "c": "#BDB092"},
+  {"id": "A", "ref": "공항철도", "route": "서울역 → 인천공항2터미널", "s": "A", "n": ["공항철도", "Airport Railroad"], "c": "#0090D2"},
+  {"id": "K", "ref": "경의·중앙", "route": "문산 → 용문", "s": "K", "n": ["경의중앙선", "Gyeongui–Jungang Line"], "c": "#77C4A3"},
+  {"id": "K2", "ref": "경의·중앙", "route": "서울역 → 문산", "to": "가좌", "part": "K", "s": "K", "n": ["경의중앙선 서울역 방면", "Gyeongui–Jungang Seoul Station branch"], "c": "#77C4A3"},
+  {"id": "G", "ref": "경춘", "route": "청량리 → 춘천", "s": "G", "n": ["경춘선", "Gyeongchun Line"], "c": "#0C8E72"},
+  {"id": "B", "ref": "수인·분당", "route": "청량리 → 고색", "s": "B", "n": ["수인분당선", "Suin–Bundang Line"], "c": "#F5A200"},
+  {"id": "D", "ref": "신분당", "route": "신사 → 광교", "s": "D", "n": ["신분당선", "Shinbundang Line"], "c": "#D4003B"},
+  {"id": "U", "ref": "W", "route": "신설동 → 북한산우이", "s": "U", "n": ["우이신설선", "Ui–Sinseol Line"], "c": "#B7C452"},
+  {"id": "S", "ref": "Silim", "route": "샛강 → 관악산", "s": "S", "n": ["신림선", "Sillim Line"], "c": "#6789CA"},
+  {"id": "X", "ref": "GTX-A", "route": "수서 → 동탄", "s": "X", "n": ["GTX-A", "GTX-A express"], "c": "#9A6292"},
+  {"id": "I1", "ref": "인천1", "route": "검단호수공원 → 송도달빛축제공원", "s": "I1", "n": ["인천 1호선", "Incheon Line 1"], "c": "#759CCE"},
+  {"id": "I2", "ref": "I2", "route": "검단오류 → 운연", "s": "I2", "n": ["인천 2호선", "Incheon Line 2"], "c": "#F5A251"}
+ ]
+}

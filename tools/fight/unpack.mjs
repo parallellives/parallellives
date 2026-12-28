@@ -1,0 +1,7 @@
+// node unpack.mjs <meshopt_decoder.module.js> <in dir> <out dir> : undoes the mesh compression of the Mesh2Motion files so that retarget.py can read them
+import fs from 'node:fs'; import path from 'node:path'; const [dec, src, out] = process.argv.slice(2); const { MeshoptDecoder: D } = await import(path.resolve(dec)); await D.ready; fs.mkdirSync(out, { recursive: true });
+for (const f of fs.readdirSync(src).filter(f => f.endsWith('.glb') && f !== 'model.glb')) {
+  const d = fs.readFileSync(path.join(src, f)), n = d.readUInt32LE(12), j = JSON.parse(d.subarray(20, 20 + n)), bin = d.subarray(28 + n), all = new Uint8Array(j.buffers.at(-1).byteLength + 16);
+  for (const v of j.bufferViews) { const m = v.extensions?.EXT_meshopt_compression, t = new Uint8Array(m.count * m.byteStride); D.decodeGltfBuffer(t, m.count, m.byteStride, bin.subarray(m.byteOffset, m.byteOffset + m.byteLength), m.mode, m.filter); all.set(t, v.byteOffset || 0); v.buffer = 0; delete v.extensions; }
+  j.buffers = [{ byteLength: all.length }]; let s = Buffer.from(JSON.stringify(j)); s = Buffer.concat([s, Buffer.alloc((4 - s.length % 4) % 4, 32)]); const h = Buffer.alloc(20), c = Buffer.alloc(8); h.write('glTF'); h.writeUInt32LE(2, 4); h.writeUInt32LE(28 + s.length + all.length, 8); h.writeUInt32LE(s.length, 12); h.write('JSON', 16); c.writeUInt32LE(all.length); c.write('BIN\0', 4); fs.writeFileSync(path.join(out, f), Buffer.concat([h, s, c, all]));
+}

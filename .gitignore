@@ -1,0 +1,17 @@
+# built installers: make them with desktop/build.sh
+/dist/
+
+# tools and leftovers
+node_modules/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+*Zone.Identifier
+
+# never keep keys or passwords here
+/online/data/
+.env
+.env.*

@@ -1,0 +1,4 @@
+// the town in the evening, as you walk through it
+const V = G.travel.live, S = Object.values(G.spots), go2 = async (x, z, yaw, n, p) => { P.place(x, z, yaw, undefined, null); await step(60, 20); await look(yaw, 6, p); await step(40, 10); await shot(n); say(n, at(), 'people', G.people.list.filter(p => Math.hypot(p.x - x, p.z - z) < 60).length, 'cars', G.traffic.list.filter(c => Math.hypot(c.x - x, c.z - z) < 90).length, G.placeName); };
+const L = G.traffic.lanes.filter(l => l.len > 40 && G.world.city.doors.filter(d => d.shop && Math.hypot(d.p[0] - l.pts[0][0], d.p[2] - l.pts[0][1]) < 45).length > 5), l = L[0], a = l.pts[0], b = l.pts[1], y = Math.atan2(b[0] - a[0], b[1] - a[1]); say('streets with shops', L.length, f1(a[0]), f1(a[1]));
+await go2(a[0] + Math.cos(y) * 3.4, a[1] - Math.sin(y) * 3.4, y, 'street'); await go2(62, -66, -1.9, 'mole'); await go2(18, -34, 2.6, 'quay');

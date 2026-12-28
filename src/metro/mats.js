@@ -1,0 +1,11 @@
+// Materials of the underground: the same surfaces as everywhere (src/engine/mats.js), for shapes that are put somewhere by a matrix and move, like a train.
+import * as THREE from 'three';
+import { mats, litMat } from '../engine/mats.js';
+const here = s => s.replace(/\bAT\(position\)/g, 'ATM(position)').replace(/vP=position;/g, 'vP=(modelMatrix*vec4(position,1.)).xyz;').replace(/vN=normal(\.xyz)?;/g, 'vN=mat3(modelMatrix)*normal$1;');
+const copy = (m, vs, u) => { const n = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { ...m.uniforms, ...u }, vertexShader: vs, fragmentShader: m.fragmentShader, defines: { ...m.defines }, side: m.side, transparent: m.transparent, depthWrite: m.depthWrite }); n.alphaToCoverage = m.alphaToCoverage; return n; };
+const V3 = THREE.Vector3; export const rgb = h => { const n = typeof h === 'number' ? h : parseInt(h.slice(1), 16); return new V3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
+// walls, floors, metal. colours: [1..15] for tint(n) in build.js
+export function solidMat(colours = []) { const a = Array.from({ length: 16 }, (_, i) => rgb(colours[i + 1] ?? '#888888')), m = copy(mats.wall2, here(mats.wall2.vertexShader).replace('vC=aL.yzw/255.;', 'vC=aL.y<.5&&aL.z<.5&&aL.w>.5&&aL.w<16.5?uAcc[int(aL.w+.5)-1]:aL.yzw/255.;').replace('in vec4 aL;', 'in vec4 aL;uniform vec3 uAcc[16];'), { uAcc: { value: a } }); m.side = THREE.DoubleSide; m.paint = l => l.forEach((h, i) => { if (h) a[i - 1].copy(rgb(h)); }); return m; }
+export function signMat(tex) { return copy(mats.sign, here(mats.sign.vertexShader), { tS: { value: tex } }); }
+let gl = null; export const glassMat = () => gl ??= litMat(`out vec3 vP,vN;void main(){vP=(modelMatrix*vec4(position,1.)).xyz;vN=mat3(modelMatrix)*normal;gl_Position=ATM(position);}`, `in vec3 vP,vN;out vec4 o;void main(){if(uMirrorY>-900.)discard;vec3 N=normalize(vN),V=normalize(-vR);if(dot(N,V)<0.)N=-N;float nv=dot(N,V),F=.05+.95*pow(1.-nv,5.),dp=uDeep.x*smoothstep(-.35,-2.1,vP.y);vec3 R=reflect(-V,N),e=envD(R,.02,dp)*.8;vec3 c=e*F+vec3(.55,.62,.64)*.035*(uDeepC*uDeep.y*dp+skyIrr(vec3(0,1,0))*(1.-dp));float a=F+.05;o=vec4(fogMix(c/a,vP),a);}`, {}, { transparent: true, depthWrite: false, side: THREE.DoubleSide });
+export const depthMat = () => mats.depthPlain;
