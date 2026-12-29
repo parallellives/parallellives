@@ -50,7 +50,7 @@ export class Chat {
     const P = this.G.phone; if (c !== 'all' && !this.people.has(c)) return this.list(); this.keep(); this.at = c; P.cur = this.app; this.notes.get(c)?.remove();
     this.inp = h('input', { type: 'text', maxLength: LONG, placeholder: 'Message', ariaLabel: 'Message to ' + this.name(c), autocomplete: 'off', enterKeyHint: 'send', value: this.draft[c] || '', on: { keydown: e => { if (e.isComposing) return; if (['Escape', 'Tab', 'ArrowUp', 'ArrowDown'].includes(e.code)) { e.preventDefault(); P.shut(); } else if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) this.send(); } } } }); delete this.draft[c];
     P.scr.replaceChildren(h('header', {}, h('button', { type: 'button', on: { click: () => this.list() } }, 'Back'), h('div', { className: 'whom' }, h('b', {}, this.name(c)), this.state = h('span')), this.seek = this.net.find?.button('Find', () => { const f = this.net.find, q = c !== 'all' && f.named(this.name(c)); q ? f.show(q) : f.screen(() => this.show(c)); })), this.box = h('div', { className: 'pbody msgs', role: 'log' }), h('form', { className: 'write', on: { submit: e => { e.preventDefault(); this.send(); } } }, this.inp, h('button', { type: 'submit' }, 'Send')));
-    this.fill(true); if (this.G.input.dev !== 'touch') this.ready(this.inp);
+    this.fill(true); this.ready(this.inp);
   }
   // ready to type; while the phone is still sliding up the browser refuses, so ask again
   ready(i, n = 0) { if (this.inp !== i || !this.showing) return; i.focus({ preventScroll: true }); if (document.activeElement !== i && n < 20) setTimeout(() => this.ready(i, n + 1), 25); }

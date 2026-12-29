@@ -60,7 +60,7 @@ export class Combat {
   choose(dt, o) {
     const G = this.game, I = G.input, P = G.player, real = dt / (G.slow || 1); this.strip = Math.max(0, this.strip - real);
     for (const g of GROUPS) if (I.tap('Digit' + g.key, 'Numpad' + g.key)) { const l = g.list.filter(k => this.usable(k)); if (!l.length) continue; const i = l.indexOf(this.shownKey); this.point(i >= 0 ? l[(i + 1) % l.length] : l.includes(this.at[g.key]) ? this.at[g.key] : l[0]); }
-    if (I.tap('NextWeapon')) this.next(1); if (this.wheel && P.car) this.shut(false); const n = clamp(Math.trunc(I.wheel), -6, 6); I.wheel = 0;
+    if (this.wheel && P.car) this.shut(false); const n = clamp(Math.trunc(I.wheel), -6, 6); I.wheel = 0;
     if (n && this.wheel) { const w = this.wheel, l = GROUPS.find(g => g.list.includes(w.sel)).list; w.sel = l[(l.indexOf(w.sel) + n % l.length + l.length) % l.length]; w.at[WEAPONS[w.sel].key] = w.sel; G.emit('sfx', 'blip'); } else if (n && this.view.scope) { const L = this.W.scope, z = clamp(this.zoomI - n, 0, L.length - 1); if (z !== this.zoomI) { this.zoomI = z; G.emit('sfx', 'blip'); } } else for (let i = 0; i < Math.abs(n); i++) this.next(Math.sign(n));
     if (this.pend && (this.pendT -= real) <= 0) this.settle(); if (P.car) { this.qT = 0; return; }
     if (I.k.arms) { this.qT = (this.qT || 0) + real; if (this.qT > .17 && !this.wheel && !this.act) { this.wheel = { x: 0, y: 0, sel: this.shownKey, at: { ...this.at, [this.W.key]: this.cur } }; this.pend = null; this.strip = 0; G.slow = .22; G.emit('sfx', 'ui'); } } else if (this.qT) { const quick = this.qT <= .17; this.qT = 0; if (this.wheel) this.shut(true); else if (quick) this.point(this.last, 0); }

@@ -30,7 +30,7 @@ Both ways in, for players and behind the small Admin button, ask for the passkey
 
 The passkey is in `online/data/settings.json`; to change it, edit the file and start the server again. The admin name and the admin password are in `online/data/admin.json`; a change there counts at once. The server makes both files itself if they are missing. Characters are in `online/data` too, on this computer only. The folder is never committed or uploaded. To make a backup, copy it.
 
-To play over the internet at parallellives.pages.dev (not open yet: until it is decided where its server runs, `online/remote.sh` is locked):
+To play over the internet at parallellives.pages.dev:
 
 1. Once: `env -u CLOUDFLARE_API_TOKEN npx wrangler login` (a free Cloudflare account; a Cloudflare key saved on the computer is ignored on purpose, it may belong to another account), then `node online/publish.mjs`. This uploads the login page, models, pictures and sounds. The game's code is not uploaded: this computer sends it to a player once the passkey is right. So after changing code (`src`, `content`) only start the server again. Do the second step again after changing the login page (`online.html`, `online.css`, `style.css`, `src/net/main.js`, `src/net/link.js`, `src/front.js`, `content/towns.js`) or anything in `assets`, `vendor` or `fonts`.
 2. The server runs on a machine of its own. Without such a machine it can run here: `node online/server.mjs --public`. It needs the program `cloudflared`. No port has to be opened at home. When you stop it, the site says that the server is switched off.
@@ -70,30 +70,32 @@ After changing the game, build it again with `bash desktop/build.sh`. Raise `ver
 
 ## Controls
 
-| | Keyboard and mouse | Touch |
-|---|---|---|
-| Walk, look | WASD, mouse | left thumb, right thumb |
-| Run, jump | Shift, Space | buttons on the right |
-| Use, talk, go in | E | tap the label |
-| Leave a conversation, a counter or a question | X or Esc, or click Leave | tap Leave |
-| In a car: offer somebody a lift, take the offer back, let them out | E | tap the label |
-| Take any car or motorbike, or get out | F (whoever drives gets pulled out) | tap the label |
-| Jump into the sea, climb out | E at a railing or a quay wall; from the beach just walk in | tap the label |
-| Hit, fire, throw | left click; hold it, or right + left, for a heavy blow | red button |
-| Aim; guard with bare hands or a blade or club | right click (just before a blow lands: parry) | aim button |
-| Dodge in a fight | Space | |
-| Choose a weapon | mouse wheel, 0 to 9 (again for the next of that kind), or hold Q | weapon button |
-| Zoom of the hunting rifle | mouse wheel while aiming | |
-| Phone | up arrow (when playing together it opens the chat, with a button to find a person), or Tab for all apps | phone button |
-| Talk to players close by (multiplayer) | ~, the key left of 1 | |
-| Map | M; the game goes on behind it: WASD still walks and drives. Click a sign or any spot on the map to go there | Map on the phone |
-| Search the map | / or click the field: places, streets, stations, parks, shops around you. Spelling need not be exact. A click on a suggestion shows the place, a click on its pin chooses it | tap the field |
-| Fast travel to the place chosen on the map | T while the map is open, or the button | the button |
-| What is in your pockets | I | Pockets on the phone |
-| Near, far, first person | C | |
-| Wave, then dance | X, X again | |
-| Zoom | Z | |
-| Pause | Esc (when nobody is talking to you) or P; Esc again goes back to the game. The music stops meanwhile | menu button |
+| | Keyboard and mouse |
+|---|---|
+| Walk, look | WASD, mouse |
+| Run, jump | Shift, Space |
+| Use, talk, go in | E |
+| Leave a conversation, a counter or a question | X or Esc, or click Leave |
+| In a car: offer somebody a lift, take the offer back, let them out | E |
+| Take any car or motorbike, or get out | F (whoever drives gets pulled out) |
+| Jump into the sea, climb out | E at a railing or a quay wall; from the beach just walk in |
+| Hit, fire, throw | left click; hold it, or right + left, for a heavy blow |
+| Aim; guard with bare hands or a blade or club | right click (just before a blow lands: parry) |
+| Dodge in a fight | Space |
+| Choose a weapon | mouse wheel, 0 to 9 (again for the next of that kind), or hold Q |
+| Zoom of the hunting rifle, the camera, a telescope | mouse wheel |
+| Phone | up arrow (when playing together it opens the chat, with a button to find a person), or Tab for all apps |
+| Talk to players close by (multiplayer) | ~, the key left of 1 |
+| Map | M; the game goes on behind it: WASD still walks and drives. Click a sign or any spot on the map to go there |
+| Search the map | / or click the field: places, streets, stations, parks, shops around you. Spelling need not be exact. A click on a suggestion shows the place, a click on its pin chooses it |
+| Fast travel to the place chosen on the map | T while the map is open, or the button |
+| What is in your pockets | I |
+| Near, far, first person | C |
+| Wave, then dance | X, X again |
+| Zoom | Z |
+| Pause | Esc (when nobody is talking to you) or P; Esc again goes back to the game. The music stops meanwhile |
+
+The game is for computers only. On a phone or a tablet the online page says so and loads nothing.
 
 In a car: WASD, Space for the handbrake, H for the horn, R and Q for the radio. F stops first and then gets out; above about 30 km/h you jump. On a motorbike Shift with W lifts the front wheel, and a hard crash throws you off. With a pistol, revolver, submachine gun or sawn-off shotgun in hand, the mouse aims and fires out of the window.
 
