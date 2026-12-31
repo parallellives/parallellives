@@ -57,8 +57,9 @@ async function enter(m) {
     await G.arrive((s, f) => G.menu.progress(s, f), () => net.begin()); G.ready = true; G.begun = false; G.loop(); await G.menu.ready(); G.begun = true; G.audio.unlock(); G.input.grab(); if (!G.save.get('told2')) { G.save.set('told2', 1); G.ui.hint('WASD to walk, Shift to run. Left click hits or fires, right click aims. Hold Q for weapons. F takes any car near you.', 12); }
   } catch (e) { G = null; fail(e); }
 }
-// A phone or a tablet: it is told so on the first screen, and nothing is loaded. A laptop with a touch screen has a mouse as well and goes on
-const phone = () => navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(navigator.userAgent) || /^Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1 || matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+// A phone or a tablet: it is told so on the first screen, and nothing is loaded. Only what the device calls itself counts (an iPad calls itself a Mac, but has a touch screen and no mouse).
+// Never go by the touch screen alone: some laptops have one and do not report their touchpad, and they were turned away
+const phone = () => navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(navigator.userAgent) || /^Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1 && !matchMedia('(any-pointer: fine)').matches;
 async function start() { box.hidden = false; note('Looking for the server'); over = false; if (await link.open()) first(); else note('The server is switched off right now.', true); }
 if (phone()) box.replaceChildren(el('p', { className: 'plain only', role: 'status' }, el('b', {}, 'This game is playable only on a desktop.'), el('span', {}, 'Open this page on your computer to play.'))); else start();
 front($('title'));
